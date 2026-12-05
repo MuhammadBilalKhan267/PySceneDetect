@@ -26,6 +26,32 @@ python -m benchmark --detector detect-content --dataset BBC
 
 Pass `--help` for `--dataset-root`, `--backend`, `--tolerance`, and `--out` options.
 
+### Embedding experiment
+
+`embedding_cache_gpu.py` caches batched CUDA scores on ClipShots **train**.
+`embedding_sweep.py` replays thresholds without inference. Install the optional GPU dependencies,
+run a pilot, then remove `--limit 5`
+for the full training cache:
+
+```bash
+uv sync --locked --group benchmark-gpu --python 3.13.16
+uv run --no-sync python -m benchmark.embedding_cache_gpu \
+  --dataset-dir /content/datasets/PySceneDetect/ClipShots --model model.onnx \
+  --cache-dir /content/embedding-cache --batch-size 32 --workers 8 --limit 5
+uv run --no-sync python -m benchmark.embedding_sweep \
+  --dataset-dir /content/datasets/PySceneDetect/ClipShots \
+  --cache-dir /content/embedding-cache --min-scene-len 15 \
+  --start 0 --stop 2 --step 0.05 --out /content/embedding-sweep.json
+```
+
+Completed videos resume automatically. Use a separate cache directory if the model, batch size,
+runtime, source, or math settings change. TF32 is off unless `--tf32` is supplied. Cache files retain
+format 1 and record the model/source hashes and exact clip list. The known empty training file
+`5186782609.mp4` is excluded only when its zero-byte/zero-frame/no-transition metadata agrees.
+Scores belong to the second frame of each adjacent pair; no exclusive endpoint is appended.
+The sweep uses the existing evaluator at exact and ±1-frame tolerance. Cache FPS measures GPU
+cache generation, not production CPU detector speed.
+
 ### Parameter sweeps
 
 `python -m benchmark.sweep` runs a grid over detector parameters and reports the

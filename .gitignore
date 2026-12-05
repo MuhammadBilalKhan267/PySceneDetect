@@ -18,6 +18,9 @@ benchmark/AutoShot/
 benchmark/ClipShots/
 benchmark/results/
 
+# Local embedding benchmark weights.
+/model.onnx
+
 packaging/windows/.version_info
 packaging/windows/installer/PySceneDetect.back*.aip
 packaging/windows/installer/PySceneDetect-*.msi

@@ -78,6 +78,23 @@ Issues = "https://github.com/Breakthrough/PySceneDetect/issues"
 [project.scripts]
 scenedetect = "scenedetect.__main__:main"
 
+[dependency-groups]
+# Opt-in benchmark environment: CUDA 12.8 and cuDNN 9, without a PyTorch dependency.
+benchmark-gpu = [
+    "onnxruntime-gpu==1.22.0; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-cuda-runtime-cu12==12.8.57; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-cuda-nvrtc-cu12==12.8.61; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-cublas-cu12==12.8.3.14; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-cufft-cu12==11.3.3.41; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-curand-cu12==10.3.9.55; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-cudnn-cu12==9.7.1.26; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "nvidia-nvjitlink-cu12==12.8.61; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+]
+
+[tool.uv.dependency-groups]
+# Match the Colab experiment while retaining the library's Python >=3.10 support.
+benchmark-gpu = { requires-python = ">=3.13,<3.14" }
+
 [tool.setuptools]
 include-package-data = true
 
