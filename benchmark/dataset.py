@@ -64,10 +64,13 @@ class Dataset:
 
 
 def _read_tab_separated_cuts(scene_file: str) -> list[Frames]:
-    """Parse a BBC/AutoShot-style annotation file.
+    """Convert inclusive shot ends to following frame positions.
 
-    Each line is tab-separated; the second column is the 0-based frame index of a
-    hard cut. Returns 1-based frame indices for the benchmark evaluator.
+    The second column is a zero-based inclusive shot end. Adding one
+    produces the following boundary position in the same numbering.
+
+    BBC's fixed annotations omit the terminal shot. AutoShot includes
+    it, so AutoShotDataset discards the final converted endpoint.
     """
     with open(scene_file) as f:
         return [int(line.strip().split("\t")[1]) + 1 for line in f]
@@ -130,7 +133,7 @@ class AutoShotDataset(Dataset):
         self._samples: list[Sample] = [
             Sample(
                 video_file=Path(videos_by_id[vid]),
-                ground_truth=GroundTruth(hard_cuts=_read_tab_separated_cuts(scenes_by_id[vid])),
+                ground_truth=GroundTruth(hard_cuts=_read_tab_separated_cuts(scenes_by_id[vid])[:-1]),
             )
             for vid in sorted(videos_by_id.keys() & scenes_by_id.keys())
         ]
